@@ -24,7 +24,7 @@
     --body: "Tajawal", system-ui, -apple-system, "Segoe UI", sans-serif;
   }
   * { box-sizing: border-box; }
-  html { scroll-behavior: smooth; }
+  html { scroll-behavior: smooth; overflow-x: clip; }
   body {
     margin: 0;
     font-family: var(--body);
@@ -81,46 +81,49 @@
     background:
       radial-gradient(circle at 50% 20%, #fde6e2 0, transparent 55%),
       var(--cream);
-    transition: opacity .8s ease .9s, visibility 0s linear 1.7s;
+    overflow: hidden;
+    transition: opacity .45s ease 1.6s, visibility 0s linear 2.05s;
   }
-  .intro.open { opacity: 0; visibility: hidden; }
+  .intro.open { opacity: 0; visibility: hidden; pointer-events: none; }
   .intro-inner { padding: 24px; }
   .intro-eyebrow { color: var(--rose-deep); font-weight: 700; font-size: 15px; }
   .intro-title { font-size: 34px; margin-top: 4px; }
+  .intro-eyebrow, .intro-title, .intro-hint, .intro-paws { transition: opacity .35s ease, transform .35s ease; }
+  .intro.open .intro-eyebrow, .intro.open .intro-title,
+  .intro.open .intro-hint, .intro.open .intro-paws { opacity: 0; transform: translateY(-10px); }
   .envelope {
     position: relative; width: min(78vw, 320px); aspect-ratio: 3 / 2;
-    margin: 34px auto 22px; perspective: 900px;
+    margin: 64px auto 22px; perspective: 900px;
     animation: bob 2.6s ease-in-out infinite;
   }
   @keyframes bob { 50% { transform: translateY(-8px) rotate(-1.5deg); } }
-  .env-body {
-    position: absolute; inset: 0; border-radius: 12px;
-    background: linear-gradient(160deg, #fff7ea, #f3e2c7);
-    box-shadow: var(--shadow); overflow: hidden;
+  /* layers, back to front: back, card, front pocket, flap, seal */
+  .env-back {
+    position: absolute; inset: 0; border-radius: 12px; z-index: 1;
+    background: linear-gradient(180deg, #e3c9a0, #ecd6b3);
+    box-shadow: var(--shadow);
   }
-  .env-body::before, .env-body::after {
-    content: ""; position: absolute; bottom: 0; width: 60%; height: 100%;
-    background: linear-gradient(160deg, #f8ead2, #ecd6b3);
-  }
-  .env-body::before { left: 0; clip-path: polygon(0 0, 100% 62%, 0 100%); }
-  .env-body::after { right: 0; clip-path: polygon(100% 0, 0 62%, 100% 100%); }
   .env-card {
-    position: absolute; inset: 10% 8% 12%; border-radius: 8px;
+    position: absolute; inset: 7% 7% 6%; border-radius: 8px; z-index: 2;
     background: var(--paper); border: 1.5px solid var(--gold-soft);
-    display: grid; place-items: center; font-family: var(--display);
-    font-size: 22px; color: transparent;
-    transition: transform .9s cubic-bezier(.2, .9, .3, 1.2) .25s, color .3s ease .3s;
+    display: grid; place-items: start center; padding-top: 10%;
+    font-family: var(--display); font-size: 22px; color: var(--rose-deep);
+    transition: transform .8s cubic-bezier(.2, .8, .3, 1.15) .45s;
   }
-  .intro.open .env-card { color: var(--rose-deep); }
+  .env-front {
+    position: absolute; inset: 0; border-radius: 12px; z-index: 3;
+    background: linear-gradient(160deg, #fff7ea, #f1dfc1);
+    clip-path: polygon(0 0, 50% 58%, 100% 0, 100% 100%, 0 100%);
+  }
   .env-flap {
-    position: absolute; inset: 0 0 38% 0; transform-origin: top center;
+    position: absolute; inset: 0 0 42% 0; transform-origin: top center; z-index: 4;
     background: linear-gradient(180deg, #f0dcbb, #e6cda6);
     clip-path: polygon(0 0, 100% 0, 50% 100%);
-    border-radius: 12px 12px 0 0;
-    transition: transform .7s ease; z-index: 3;
+    backface-visibility: hidden;
+    transition: transform .55s ease, z-index 0s linear .28s;
   }
   .seal {
-    position: absolute; left: 50%; top: 56%; z-index: 4;
+    position: absolute; left: 50%; top: 58%; z-index: 5;
     width: 76px; height: 76px; margin: -38px 0 0 -38px;
     border-radius: 50%; border: 0; cursor: pointer;
     background: radial-gradient(circle at 35% 30%, #e7c877, #b98b2f 70%);
@@ -135,7 +138,7 @@
   @keyframes ring { to { transform: scale(1.45); opacity: 0; } }
   .intro.open .seal { transform: scale(0) rotate(90deg); opacity: 0; }
   .intro.open .env-flap { transform: rotateX(180deg); z-index: 0; }
-  .intro.open .env-card { transform: translateY(-62%) scale(1.06); }
+  .intro.open .env-card { transform: translateY(-48%); }
   .intro.open .envelope { animation: none; }
   .intro-hint { color: var(--soft); font-size: 15px; }
   .intro-paws { font-size: 22px; margin-top: 8px; }
@@ -151,7 +154,7 @@
   }
   .names { font-size: clamp(38px, 12vw, 56px); margin-top: 14px; color: var(--ink); }
   .names [data-fill] { display: block; }
-  .names .amp { color: var(--gold); display: block; font-size: .6em; line-height: 1.2; animation: beat 1.6s ease-in-out infinite; }
+  .names .amp { color: var(--gold); display: block; width: fit-content; margin-inline: auto; font-size: .6em; line-height: 1.2; animation: beat 1.6s ease-in-out infinite; }
   @keyframes beat { 50% { transform: scale(1.25); } }
   .invite-line { font-size: 18px; color: var(--soft); margin-top: 6px; }
   .organizers {
@@ -192,8 +195,17 @@
     100% { transform: translate(-50%, -54px) scale(1); opacity: 0; }
   }
 
-  .scroll-cue { margin-top: 26px; color: var(--soft); font-size: 14px; }
-  .scroll-cue span { display: block; font-size: 22px; animation: nudge 1.4s ease-in-out infinite; }
+  .scroll-cue {
+    position: fixed; right: 14px; bottom: calc(16px + env(safe-area-inset-bottom)); z-index: 40;
+    display: flex; flex-direction: column; align-items: center; gap: 0;
+    padding: 8px 14px 4px; border-radius: 18px; border: 2px solid var(--gold-soft);
+    background: rgba(255, 255, 255, .92); color: var(--ink); font: inherit; font-size: 14px; font-weight: 800;
+    box-shadow: 0 6px 16px rgba(0, 0, 0, .08); cursor: pointer;
+    transition: opacity .3s ease, transform .3s ease;
+  }
+  .scroll-cue:active { transform: scale(.95); }
+  .scroll-cue.gone { opacity: 0; transform: translateY(12px); pointer-events: none; }
+  .scroll-cue span { display: block; font-size: 20px; line-height: 1; color: var(--gold); animation: nudge 1.4s ease-in-out infinite; }
   @keyframes nudge { 50% { transform: translateY(7px); } }
 
   .chapter-head { display: flex; align-items: center; gap: 12px; }
@@ -245,6 +257,19 @@
     transition: transform .15s ease;
   }
   .btn:active { transform: scale(.97); }
+  .maps { background: #fff; border-radius: 18px; padding: 14px 12px; }
+  .maps-title { font-weight: 800; font-size: 16px; margin-bottom: 10px; }
+  .maps-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .map-btn {
+    display: flex; align-items: center; justify-content: center; gap: 8px;
+    padding: 12px 6px; border-radius: 14px; border: 2px solid var(--gold-soft);
+    background: var(--paper); color: var(--ink); font-weight: 800; font-size: 15px;
+    text-decoration: none; cursor: pointer; transition: transform .15s ease;
+  }
+  .map-btn:active { transform: scale(.96); }
+  .map-btn { min-height: 54px; }
+  .map-icon { height: 19px; width: auto; flex: none; }
+  .map-wordmark { height: 17px; width: auto; }
   .btn.ghost { background: #fff; color: var(--ink); box-shadow: none; border: 2px solid var(--gold-soft); }
   [hidden] { display: none !important; }
 
@@ -265,18 +290,6 @@
     background: #fff; font-size: 16px; font-weight: 700; cursor: pointer;
   }
   .choice button[aria-pressed="true"] { background: #fdebed; border-color: var(--rose-deep); color: var(--rose-deep); }
-  .stepper { display: flex; align-items: center; justify-content: center; gap: 18px; }
-  .stepper button {
-    width: 48px; height: 48px; border-radius: 50%; border: 2px solid var(--gold-soft);
-    background: #fff; font-size: 24px; font-weight: 800; cursor: pointer; line-height: 1;
-  }
-  .stepper output { font-size: 34px; font-weight: 800; color: var(--gold); min-width: 44px; text-align: center; }
-  .temo-says {
-    margin-top: 10px; text-align: center; background: #fff; border-radius: 14px;
-    padding: 8px 12px; font-weight: 700; color: var(--soft); min-height: 44px;
-  }
-  .temo-says.wiggle { animation: wiggle .4s ease; }
-  @keyframes wiggle { 25% { transform: rotate(-2deg) scale(1.03); } 75% { transform: rotate(2deg) scale(1.03); } }
   .note { font-size: 14px; color: var(--rose-deep); text-align: center; font-weight: 700; }
 
   footer { text-align: center; padding: 30px 18px 60px; color: var(--soft); font-size: 15px; position: relative; z-index: 2; }
@@ -305,10 +318,11 @@
     groom: "داود الكواز",   // اسم العريس
     bride: "اية سلام",      // اسم العروس
     date: "2026-12-18",     // التاريخ بصيغة سنة-شهر-يوم
-    time: "",               // الوقت، مثال: "19:00" (اتركه فارغًا إن لم يُحدَّد)
-    venue: "",        // اسم القاعة أو المكان
-    city: "",         // المدينة أو العنوان
-    mapUrl: "",       // رابط خرائط Google
+    time: "15:00",          // الوقت بنظام 24 ساعة (15:00 = الثالثة مساءً)
+    venue: "دار الضيافة",   // اسم القاعة أو المكان
+    city: "حي الجامعة",     // الحي أو العنوان
+    lat: 33.328389,         // خط العرض  (33°19'42.2"N)
+    lng: 44.309389,         // خط الطول  (44°18'33.8"E)
     whatsapp: ""      // رقم واتساب بالصيغة الدولية بلا + ، مثال: 9647XXXXXXXXX
   };
 </script>
@@ -322,11 +336,12 @@
 <!-- ---------- envelope ---------- -->
 <div class="intro" id="intro">
   <div class="intro-inner">
-    <p class="intro-eyebrow">وصلتكم رسالة من كيتن وتيمو</p>
+    <p class="intro-eyebrow">وصلتكم رسالة من كتن وتيمو</p>
     <h1 class="intro-title">دعوة خاصّة جدًّا</h1>
     <div class="envelope">
-      <div class="env-body"></div>
+      <div class="env-back"></div>
       <div class="env-card">💍 دعوة خطوبة</div>
+      <div class="env-front"></div>
       <div class="env-flap"></div>
       <button class="seal" id="openBtn" aria-label="افتح الدعوة">افتح</button>
     </div>
@@ -342,17 +357,17 @@
       <span class="eyebrow">💌 دعوة خطوبة</span>
       <h1 class="names"><span data-fill="groom" data-empty="اسم العريس"></span><span class="amp">♥</span><span data-fill="bride" data-empty="اسم العروس"></span></h1>
       <p class="invite-line">يسعدهما دعوتكم لمشاركتهما فرحة خطوبتهما</p>
-      <p class="organizers">تنظيم وإشراف: كيتن وتيمو 🐾</p>
+      <p class="organizers">تنظيم وإشراف: كتن وتيمو 🐾</p>
 
       <div class="clip" data-meow="مياو!" style="--tilt:-1.2deg">
         <video muted playsinline preload="auto" poster="media/scene1.jpg" src="media/scene1.mp4?v=2"></video>
         <span class="clip-tag">اضغطوا على القطط 🐾</span>
       </div>
       <div class="bubble reveal">
-        <span class="speaker">كيتن تقول:</span>
+        <span class="speaker">كتن يقول:</span>
         حملتُ الدعوة بنفسي إلى كلّ بيت. أمّا تيمو… فما زال يفكّر إن كان الأمر يستحقّ النهوض عن الأريكة.
       </div>
-      <p class="scroll-cue">تابعوا الحكاية<span>⌄</span></p>
+      <button class="scroll-cue" id="scrollCue" type="button">تابعوا الحكاية<span>⌄</span></button>
     </div>
   </section>
 
@@ -361,12 +376,12 @@
     <div class="wrap">
       <div class="chapter-head reveal"><span class="num">1</span><h2>هكذا بدأت الحكاية</h2></div>
       <div class="clip reveal" data-meow="من هذه؟!" style="--tilt:1deg">
-        <video muted playsinline preload="none" poster="media/scene2.jpg" src="media/scene2.mp4?v=2"></video>
+        <video muted playsinline preload="none" poster="media/scene2.jpg?v=3" src="media/scene2.mp4?v=3"></video>
         <span class="clip-tag">اضغطوا لإعادة المشهد</span>
       </div>
       <div class="bubble reveal">
         <span class="speaker">تيمو يقول:</span>
-        رأيناهما من النافذة أوّل مرّة. كيتن تحمّست فورًا، وأنا تظاهرتُ بأنّني لا أهتمّ… لكنّني كنتُ أراقب كلّ شيء.
+        رأيناهما من النافذة أوّل مرّة. كتن تحمّس فورًا، وأنا تظاهرتُ بأنّني لا أهتمّ… لكنّني كنتُ أراقب كلّ شيء.
       </div>
     </div>
   </section>
@@ -374,41 +389,41 @@
   <section class="chapter">
     <div class="wrap">
       <div class="chapter-head reveal"><span class="num">2</span><h2>خطّة ليلة الخطوبة</h2></div>
-      <div class="clip reveal" data-meow="آسفة! 🙈" style="--tilt:-1deg">
+      <div class="clip reveal" data-meow="آسف! 🙈" style="--tilt:-1deg">
         <video muted playsinline preload="none" poster="media/scene3.jpg" src="media/scene3.mp4?v=2"></video>
         <span class="clip-tag">اضغطوا لإعادة المشهد</span>
       </div>
       <div class="bubble reveal">
-        <span class="speaker">كيتن تقول:</span>
-        الخطّة بسيطة: هو يقدّم الخاتم، وهي تبتسم. وإن طار الخاتم في الهواء قليلًا… فذيلي بريء تمامًا!
+        <span class="speaker">كتن يقول:</span>
+        الخطّة محكمة: هو يقدّم الخاتم، وهي تقول «نعم»، وأنا أراقب من فوق الطاولة بكلّ هدوء… ما الذي قد يحدث خطأً؟ 🙃
       </div>
     </div>
   </section>
 
   <section class="chapter">
     <div class="wrap">
-      <div class="chapter-head reveal"><span class="num">3</span><h2>وبعدها… تحضيرات العرس</h2></div>
+      <div class="chapter-head reveal"><span class="num">3</span><h2>وبعدها… تحضيرات الخطوبة</h2></div>
       <div class="clip reveal" data-meow="هذه بدلتي الآن" style="--tilt:1.2deg">
         <video muted playsinline preload="none" poster="media/scene4.jpg" src="media/scene4.mp4?v=2"></video>
         <span class="clip-tag">اضغطوا لإعادة المشهد</span>
       </div>
       <div class="bubble reveal">
         <span class="speaker">تيمو يقول:</span>
-        بدأنا التحضير مبكرًا. أنا أحرس البدلة بالجلوس عليها، وكيتن تتأكّد من اللؤلؤ… حبّةً حبّة.
+        التحضير للخطوبة على قدمٍ وساق: أنا أحرس البدلة بالجلوس عليها كي لا تتجعّد، وكتن مسؤول عن عقد اللؤلؤ… وقد ارتداه كاملًا للتأكّد من جودته.
       </div>
     </div>
   </section>
 
   <section class="chapter">
     <div class="wrap">
-      <div class="chapter-head reveal"><span class="num">4</span><h2>والقادم أجمل</h2></div>
+      <div class="chapter-head reveal"><span class="num">4</span><h2>ويوم الخطوبة… الخاتمان معنا!</h2></div>
       <div class="clip reveal" data-meow="أفسحوا الطريق!" style="--tilt:-1deg">
         <video muted playsinline preload="none" poster="media/scene5.jpg" src="media/scene5.mp4?v=2"></video>
         <span class="clip-tag">اضغطوا لإعادة المشهد</span>
       </div>
       <div class="bubble reveal">
-        <span class="speaker">كيتن وتيمو يقولان:</span>
-        ويومًا قريبًا سنمشي أمامهما حاملَين الخاتمَين. لكن أوّلًا… نراكم في الخطوبة!
+        <span class="speaker">كتن وتيمو يقولان:</span>
+        سنمشي أمامهما حاملَين الخاتمَين بكلّ فخر (وهذه المرّة بلا ذيول طائرة). كلّ ما ينقص هو أنتم… فلا تتأخّروا!
       </div>
     </div>
   </section>
@@ -430,7 +445,13 @@
           <div class="unit"><b id="cdS">0</b><span>ثانية</span></div>
         </div>
         <div class="actions">
-          <a class="btn" id="mapBtn" target="_blank" rel="noopener" hidden>افتحوا الموقع على الخريطة 🗺️</a>
+          <div class="maps" id="maps" hidden>
+            <p class="maps-title">افتحوا الموقع في تطبيقكم المفضّل 🗺️</p>
+            <div class="maps-grid">
+              <a class="map-btn" id="mapGoogle" target="_blank" rel="noopener" aria-label="Google Maps"><img class="map-icon" src="media/logos/google-maps.svg" alt=""><span dir="ltr">Google Maps</span></a>
+              <a class="map-btn" id="mapWaze" target="_blank" rel="noopener" aria-label="Waze"><img class="map-wordmark" src="media/logos/waze.svg" alt=""></a>
+            </div>
+          </div>
           <button class="btn ghost" id="calBtn" type="button" hidden>أضيفوا الموعد إلى التقويم 📅</button>
         </div>
       </div>
@@ -459,15 +480,6 @@
             <button type="button" data-value="no" aria-pressed="false">أعتذر 💐</button>
           </div>
         </div>
-        <div id="countBlock">
-          <span class="label">عدد الحضور</span>
-          <div class="stepper">
-            <button type="button" id="plus" aria-label="زيادة العدد">+</button>
-            <output id="count" aria-live="polite">1</output>
-            <button type="button" id="minus" aria-label="إنقاص العدد">−</button>
-          </div>
-          <p class="temo-says" id="temoSays"></p>
-        </div>
         <div>
           <label for="guestNote">كلمة للعروسين (اختياري)</label>
           <textarea id="guestNote" placeholder="ألف مبروك…"></textarea>
@@ -481,7 +493,7 @@
 
 <footer>
   <p class="big">بانتظاركم بكلّ الحبّ</p>
-  <p>صُنعت هذه الدعوة بحبّ… وبإشراف كيتن وتيمو 🐾</p>
+  <p>صُنعت هذه الدعوة بحبّ… وبإشراف كتن وتيمو 🐾</p>
 </footer>
 
 <script>
@@ -545,7 +557,13 @@
   }
   const place = [INVITE.venue, INVITE.city].filter(Boolean).join(" — ");
   if (place) { const v = $("#venueText"); v.textContent = place; v.classList.remove("placeholder"); }
-  if (INVITE.mapUrl) { const m = $("#mapBtn"); m.href = INVITE.mapUrl; m.hidden = false; }
+  const hasGps = Number.isFinite(INVITE.lat) && Number.isFinite(INVITE.lng);
+  if (hasGps) {
+    const ll = `${INVITE.lat},${INVITE.lng}`;
+    $("#maps").hidden = false;
+    $("#mapGoogle").href = `https://www.google.com/maps/search/?api=1&query=${ll}`;
+    $("#mapWaze").href = `https://waze.com/ul?ll=${ll}&navigate=yes`;
+  }
 
   /* ---------- confetti ---------- */
   const canvas = $("#confetti"), ctx = canvas.getContext("2d");
@@ -606,7 +624,7 @@
     });
     unlocked = true;
     $("#soundBtn").hidden = false;
-    setTimeout(() => playClip(heroVideo), 900);
+    setTimeout(() => playClip(heroVideo), 1800);
   });
 
   /* ---------- sound ---------- */
@@ -687,31 +705,21 @@
   };
   addEventListener("scroll", onScroll, { passive: true }); onScroll();
 
+  /* ---------- sticky "follow the story" button ---------- */
+  const cue = $("#scrollCue");
+  const nextSection = () => $$("main > section").find(s => s.getBoundingClientRect().top > 80);
+  cue.addEventListener("click", () => {
+    const next = nextSection();
+    if (next) next.scrollIntoView({ behavior: reduced ? "auto" : "smooth", block: "start" });
+  });
+  const updateCue = () => cue.classList.toggle("gone", !nextSection());
+  addEventListener("scroll", updateCue, { passive: true }); updateCue();
+
   /* ---------- rsvp ---------- */
-  let attending = "yes", count = 1;
-  const temo = $("#temoSays"), out = $("#count");
-  const lines = {
-    1: "تيمو: ضيف واحد؟ مقبول. 😼",
-    2: "تيمو: اثنان… جميل، سجّلتُكما.",
-    3: "تيمو: ثلاثة! سأجهّز كرسيًّا إضافيًّا.",
-    4: "تيمو: أربعة؟ هل الحلوى تكفي؟ 🍰",
-    5: "تيمو: خمسة! أحتاج ورقة أكبر. 📜",
-    6: "تيمو: ستّة… قلمي بدأ يتعب. ✍️",
-    7: "تيمو: سبعة! هل أحضرتم الجيران أيضًا؟",
-    8: "تيمو: ثمانية؟! أهلًا بالحيّ كلّه! 🎉"
-  };
-  const renderCount = () => {
-    out.textContent = count;
-    temo.textContent = lines[count];
-    temo.classList.remove("wiggle"); void temo.offsetWidth; temo.classList.add("wiggle");
-  };
-  $("#plus").addEventListener("click", () => { if (count < 8) { count++; renderCount(); } });
-  $("#minus").addEventListener("click", () => { if (count > 1) { count--; renderCount(); } });
-  renderCount();
+  let attending = "yes";
   $$("#attendChoice button").forEach(b => b.addEventListener("click", () => {
     attending = b.dataset.value;
     $$("#attendChoice button").forEach(x => x.setAttribute("aria-pressed", String(x === b)));
-    $("#countBlock").hidden = attending !== "yes";
   }));
   $("#rsvpForm").addEventListener("submit", ev => {
     ev.preventDefault();
@@ -723,7 +731,7 @@
     }
     const extra = $("#guestNote").value.trim();
     const lines = attending === "yes"
-      ? [`مرحبًا، أنا ${name} 🌸`, `يسعدني حضور الخطوبة.`, `عدد الحضور: ${count}`]
+      ? [`مرحبًا، أنا ${name} 🌸`, `يسعدني حضور الخطوبة.`]
       : [`مرحبًا، أنا ${name} 🌸`, `أعتذر عن عدم الحضور، وألف مبروك مقدّمًا.`];
     if (extra) lines.push(`رسالتي: ${extra}`);
     const phone = (INVITE.whatsapp || "").replace(/\D/g, "");
